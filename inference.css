@@ -1,0 +1,67 @@
+.model-consent {
+  color-scheme: light dark;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100vw - 32px), 410px);
+  max-height: 90dvh;
+  box-sizing: border-box;
+  padding: 26px;
+  border: 1px solid #8883;
+  background: light-dark(#fffefa, #262523);
+  color: light-dark(#302d28, #f4efe9);
+  border-radius: 22px;
+  box-shadow: 0 20px 80px #0002;
+  font: 15px/1.45 system-ui;
+  text-align: left;
+}
+.model-consent::backdrop {
+  background: #201c184f;
+  backdrop-filter: blur(5px);
+}
+.model-consent h2 {
+  margin: 8px 0 12px;
+  font: 29px Georgia;
+  letter-spacing: -0.8px;
+}
+.model-consent small {
+  font-weight: 600;
+  color: light-dark(#99411e, #ffac85);
+}
+.model-consent p {
+  opacity: 0.82;
+  margin: 0 0 20px;
+}
+.model-consent footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.model-consent button {
+  font: 500 14px system-ui;
+  border: 1px solid #8884;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.model-consent button:last-child {
+  background: #a44925;
+  color: white;
+}
+.model-progress:not(:empty):not([hidden]) {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 15px;
+  border-radius: 18px;
+  background: #302d28;
+  color: white;
+  z-index: 9999;
+  font: 13px system-ui;
+  white-space: nowrap;
+  pointer-events: none;
+}

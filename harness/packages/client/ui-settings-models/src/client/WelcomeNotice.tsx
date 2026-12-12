@@ -59,8 +59,8 @@ export function WelcomeNotice(props: WelcomeNoticeProps): ReactNode {
 
   const browserTools = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-mallee-tools')
   const paragraphs = browserTools ? [
-    'This preview of DeepSeek Harness runs in your browser. Try “Reconcile payments” for a worked example or paste your own reference,expected,received CSV.',
-    'Use sample data only. The workspace resets on reload. Local tools work without a model account. For open-ended chat, install the desktop app.',
+    'Ask a question in your browser. The first chat offers a 429 MB Qwen model download. Your messages stay on this device.',
+    'Try “Reconcile payments” without a download. Browser sessions reset on reload. Use Mallee for Mac for persistent projects, terminal tools and native integrations.',
   ] : t('welcomeBody').split('\n\n')
 
   return (

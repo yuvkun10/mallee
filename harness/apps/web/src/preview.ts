@@ -13,4 +13,14 @@ import {
 const image = document.documentElement.hasAttribute('data-mallee-tools')
   ? 'preview/vfs-image.bin' : `preview/${IMAGE_FILE_NAME}`
 const source = await chooseWorkerHostSource({ image })
-await connectWorkerHost(new DshWorker({ name: 'dsh-host' }), { image, overlays: source.overlays })
+const worker = new DshWorker({ name: 'dsh-host' })
+if (document.documentElement.hasAttribute('data-mallee-tools')) {
+  worker.addEventListener('message', (event: MessageEvent) => {
+    if (event.data?.type !== 'mallee-inference' || !event.ports[0]) return
+    event.stopImmediatePropagation()
+    window.dispatchEvent(new CustomEvent('mallee-model', {
+      detail: { port: event.ports[0], messages: event.data.messages },
+    }))
+  })
+}
+await connectWorkerHost(worker, { image, overlays: source.overlays })

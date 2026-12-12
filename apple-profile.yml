@@ -1,0 +1,16 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      apple-local:
+        displayName: Apple Intelligence
+        api: openai-completions
+        apiKeyEnv: MALLEE_LOOPBACK
+        baseURL: http://127.0.0.1:4787/v1
+        models:
+          - id: apple-on-device
+            name: Apple on device
+            contextWindow: 131072
+- id: agent-default-model
+  config:
+    provider: apple-local
+    model: apple-on-device

@@ -1,5 +1,6 @@
-import { userPrompt } from "./prompt.mjs";
+import { conversationPrompt } from "./prompt.mjs";
 // Local text-only provider for the Harness desktop app. No network model or API account.
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -8,7 +9,7 @@ import { randomUUID } from "node:crypto";
 const model = "apple-on-device";
 const port = 4787;
 let active = false;
-createServer(async (req, res) => {
+export const server = createServer(async (req, res) => {
   if (
     req.headers.host !== "127.0.0.1:" + port ||
     req.headers.origin ||
@@ -33,7 +34,7 @@ createServer(async (req, res) => {
       if (raw.length > 3_000_000) return res.writeHead(413).end();
     }
     const { messages, stream } = JSON.parse(raw);
-    const text = userPrompt(messages);
+    const text = conversationPrompt(messages);
     if (!text?.trim()) return res.writeHead(400).end();
     if (active) return res.writeHead(429).end();
     const base = {
@@ -41,9 +42,13 @@ createServer(async (req, res) => {
       created: Math.floor(Date.now() / 1000),
       model,
     };
+    const binary = fileURLToPath(new URL("./MalleeModel", import.meta.url));
+    const compiled = existsSync(binary);
     child = spawn(
-      "/usr/bin/swift",
-      [fileURLToPath(new URL("./LocalChat.swift", import.meta.url))],
+      compiled ? binary : "/usr/bin/swift",
+      compiled
+        ? []
+        : [fileURLToPath(new URL("./LocalChat.swift", import.meta.url))],
       { timeout: 60000, stdio: ["pipe", "pipe", "inherit"] },
     );
     active = true;

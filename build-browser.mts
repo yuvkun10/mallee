@@ -58,7 +58,7 @@ const roster = [
 ];
 const patch = previewProfilePatch(root, profile).slice(1);
 const model = patch.find((r) => r.id === "agent-default-model");
-Object.assign(model.config, { provider: "mallee", model: "local" });
+Object.assign(model.config, { provider: "mallee", model: "qwen2.5" });
 patch.unshift({ insert: [{ id: "mallee-local", name: pack }] });
 const result = packVfsImage({
   profile,
@@ -155,7 +155,7 @@ save(
     )
     .replace(
       "<head>",
-      '<head><link rel="stylesheet" href="./workspace.css"><script src="./workspace.js"></script>',
+      '<head><link rel="stylesheet" href="./workspace.css"><link rel="stylesheet" href="./inference.css"><script type="module" src="./inference.js"></script><script src="./workspace.js"></script>',
     ),
 );
 save(target + "/workspace.js", read("workspace.js"));
@@ -187,4 +187,17 @@ for (const file of [
 ])
   save(target + "/tools/" + file, read("web/" + file));
 save(target + "/LICENSE.txt", read(root + "/LICENSE"));
+execFileSync("bun", [
+  "build",
+  "inference.mjs",
+  "--target=browser",
+  "--minify",
+  "--outfile=" + target + "/inference.js",
+]);
+save(target + "/inference.css", read("inference.css"));
+save(
+  target + "/wllama.wasm",
+  read("node_modules/@wllama/wllama/esm/single-thread/wllama.wasm"),
+);
+save(target + "/WLLAMA-LICENCE", read("node_modules/@wllama/wllama/LICENCE"));
 console.log("Built Mallee web profile");

@@ -159,7 +159,7 @@ export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps)
         <div className={css.body}>
           {typeof document !== 'undefined' && document.documentElement.hasAttribute('data-mallee-tools') && (
             <div className={css.tools}>
-              <span>Try “Reconcile payments” or “Plan a release”</span>
+              <span>Qwen on device · Try “Reconcile payments”</span>
               <a href="./tools/index.html">Open CSV reviewer ↗</a>
             </div>
           )}

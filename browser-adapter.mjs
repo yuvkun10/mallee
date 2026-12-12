@@ -26,10 +26,13 @@ function answer(text) {
   if (
     !example &&
     !/reference"?\s*,/i.test(prompt) &&
-    !/^(plan|checklist|organise|summari[sz]e|extract|brief)\b/i.test(prompt)
-  ) {
-    return "This workspace runs local tools without an AI account. Try **Reconcile payments** for the sample report, paste a CSV with `reference,expected,received` columns, or ask for **Time in Melbourne**.\n\nFor a checklist or summary, start with **Plan** or **Summarise** and add your notes on the next line.";
-  }
+    !(
+      /^(plan|checklist|organise|summari[sz]e|extract|brief)\b/i.test(
+        instruction,
+      ) && lines.length
+    )
+  )
+    return undefined;
   if (prompt.length > 44000)
     return "Please use a smaller sample, up to 44,000 characters.";
   let result;
@@ -62,20 +65,74 @@ function answer(text) {
     output.push(result.steps.map((s) => "- " + cell(s)).join("\n"));
   return output.filter(Boolean).join("\n\n");
 }
+// The page owns the WebAssembly runtime. A dedicated transferable port per
+// turn keeps responses private to the initiating worker, even across tabs.
+async function* infer(messages, signal) {
+  const history = messages
+    .filter((m) => m.role === "user" || m.role === "assistant")
+    .map((m) => ({
+      role: m.role,
+      content: userPrompt([{ ...m, role: "user" }]),
+    }))
+    .filter((m) => m.content)
+    .slice(-12);
+  const { port1, port2 } = new MessageChannel();
+  const queue = [];
+  let wake;
+  const push = (value) => {
+    queue.push(value);
+    wake?.();
+  };
+  const abort = () => {
+    port1.postMessage({ stop: true });
+    push({ done: true });
+  };
+  port1.onmessage = (e) => push(e.data);
+  const timer = setTimeout(() => {
+    port1.postMessage({ stop: true });
+    push({ error: "The model timed out. Please retry." });
+  }, 600000);
+  signal?.addEventListener("abort", abort, { once: true });
+  try {
+    globalThis.postMessage({ type: "mallee-inference", messages: history }, [
+      port2,
+    ]);
+    while (true) {
+      if (!queue.length)
+        await new Promise((resolve) => {
+          wake = resolve;
+        });
+      signal?.throwIfAborted();
+      const item = queue.shift();
+      if (item.done) return;
+      if (item.error) throw new Error(item.error);
+      yield item.text;
+    }
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+    port1.close();
+  }
+}
 class Mallee extends LlmAdapter {
   providerInfo(id) {
     return { id, name: "Mallee" };
   }
   async listModels(provider) {
     return [
-      { provider, id: "local", name: "Local tools", inputModalities: ["text"] },
+      {
+        provider,
+        id: "qwen2.5",
+        name: "Qwen2.5 · 0.5B",
+        inputModalities: ["text"],
+      },
     ];
   }
   async resolveModel(provider, id) {
     return {
       provider,
       id,
-      name: "Local tools",
+      name: "Qwen2.5 · 0.5B",
       inputModalities: ["text"],
       context: { contextWindow: 131072 },
       defaultMaxTokens: 4096,
@@ -96,7 +153,16 @@ class Mallee extends LlmAdapter {
       }
     } else text = answer(prompt);
     yield { type: "block-start", index: 0, blockType: "text" };
-    yield { type: "text-delta", index: 0, text };
+    if (text !== undefined) yield { type: "text-delta", index: 0, text };
+    else {
+      text = "";
+      for await (const next of infer(options.messages, options.signal)) {
+        if (!next.startsWith(text)) continue;
+        const delta = next.slice(text.length);
+        if (delta) yield { type: "text-delta", index: 0, text: delta };
+        text = next;
+      }
+    }
     yield { type: "block-end", index: 0, block: { type: "text", text } };
     yield { type: "finish", reason: { kind: "stop" } };
   }

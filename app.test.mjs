@@ -70,3 +70,16 @@ test("Apple chat ignores the Harness reminders after the real question", () => {
   );
   assert.equal(userPrompt([{ role: "user", content: reminder }]), "");
 });
+
+import { conversationPrompt } from "./prompt.mjs";
+test("Apple conversations keep human context without injected reminders", () => {
+  assert.equal(
+    conversationPrompt([
+      { role: "user", content: "I live in Melbourne." },
+      { role: "assistant", content: [{ type: "text", text: "Got it." }] },
+      { role: "user", content: "<system-reminder>internal</system-reminder>" },
+      { role: "user", content: "Where do I live?" },
+    ]),
+    "User: I live in Melbourne.\nMallee: Got it.\nUser: Where do I live?",
+  );
+});

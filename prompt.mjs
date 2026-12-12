@@ -18,3 +18,17 @@ export function userPrompt(messages) {
   }
   return "";
 }
+
+// Preserve conversational context without passing Harness tool messages or
+// injected system reminders to the small Apple model.
+export function conversationPrompt(messages) {
+  const history = messages
+    .filter((m) => m.role === "assistant" || m.role === "user")
+    .map((m) => ({ role: m.role, text: userPrompt([{ ...m, role: "user" }]) }))
+    .filter((m) => m.text)
+    .slice(-7);
+  if (history.length < 2) return history.at(-1)?.text || "";
+  return history
+    .map((m) => (m.role === "assistant" ? "Mallee: " : "User: ") + m.text)
+    .join("\n");
+}
