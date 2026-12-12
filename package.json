@@ -4,8 +4,10 @@
   "description": "A desktop workspace for DeepSeek Harness and offline payment reconciliation",
   "main": "desktop.mjs",
   "scripts": {
-    "test": "node --test",
-    "start": "electron ."
+    "start": "cd harness && DSH_HOME=\"${DSH_HOME:-$HOME/.mallee}\" DSH_CLIENT_TITLE=Mallee DSH_DESKTOP_OPEN_DEVTOOLS=0 pnpm run dev:desktop",
+    "apple": "node apple-chat.mjs",
+    "start:tools": "electron .",
+    "test": "node --test app.test.mjs"
   },
   "keywords": [],
   "type": "module",

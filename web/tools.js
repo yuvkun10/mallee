@@ -18,42 +18,105 @@ const samples = [
     'The Melbourne team is testing the new merchant dashboard. Search now supports settlement references. Monday’s release includes faster CSV exports. The team will review feedback on Friday.',
   ],
 ]
-function reconcile(text) {
-  const [head, ...lines] = text
-    .trim()
-    .split(/\r?\n/)
-    .filter((s) => s.trim())
-  if (!/^reference,\s*expected,\s*received$/i.test(head) || !lines.length)
-    throw Error('Use the header reference,expected,received and at least one row.')
-  const cents = (v) => {
-    if (!/^-?\d{1,9}(\.\d{1,2})?$/.test(v))
-      throw Error('Use plain amounts with up to two decimal places.')
-    return Math.round(Number(v) * 100)
+function csvRows(input) {
+  const records = []
+  let row = [],
+    field = '',
+    quoted = false,
+    closed = false
+  const csv = input.trim().replace(/\r\n?/g, '\n') + '\n'
+  for (let i = 0; i < csv.length; i++) {
+    const c = csv[i]
+    if (quoted) {
+      if (c !== '"') field += c
+      else if (csv[i + 1] === '"') {
+        field += '"'
+        i++
+      } else {
+        quoted = false
+        closed = true
+      }
+    } else if (c === ',' || c === '\n') {
+      row.push(field.trim())
+      field = ''
+      closed = false
+      if (c === '\n') {
+        if (row.length > 1 || row[0]) records.push(row)
+        row = []
+      }
+    } else if (c === '"' && !field.trim() && !closed) quoted = true
+    else if (c === '"' || (closed && c.trim()))
+      throw Error('Check quotation marks in record ' + (records.length + 1) + '.')
+    else field += c
   }
-  const currency = (n) =>
-    new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(n / 100)
-  let total = 0,
-    received = 0
-  const rows = lines.map((line) => {
-    const parts = line.split(',').map((s) => s.trim())
-    if (parts.length !== 3 || !parts[0]) throw Error('Each row needs a reference and two amounts.')
-    const [id, a, b] = parts
-    const target = cents(a),
-      paid = cents(b)
-    total += target
+  if (quoted) throw Error('Close the quoted field in record ' + (records.length + 1) + '.')
+  return records
+}
+function reconcile(text) {
+  const [head, ...lines] = csvRows(text)
+  if (
+    head?.length !== 3 ||
+    head.join(',').toLowerCase() !== 'reference,expected,received' ||
+    !lines.length
+  )
+    throw Error('Use the header reference,expected,received and at least one row.')
+  const cents = (v, line) => {
+    const match =
+      /^(-)?(?:(?:A\$|AUD\s*\$?|\$)\s*)?([0-9]{1,9}|[0-9]{1,3}(?:,[0-9]{3}){1,2})(?:\.([0-9]{1,2}))?$/i.exec(
+        v,
+      )
+    if (!match) throw Error('Record ' + line + ' needs AUD amounts with up to two decimal places.')
+    return (
+      (match[1] ? -1 : 1) *
+      (Number(match[2].replaceAll(',', '')) * 100 + Number((match[3] || '').padEnd(2, '0')))
+    )
+  }
+  const fmt = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' })
+  const currency = (n) => fmt.format(n / 100)
+  const counts = new Map()
+  let expected = 0,
+    received = 0,
+    short = 0,
+    over = 0
+  const raw = lines.map((parts, i) => {
+    if (parts.length !== 3 || !parts[0])
+      throw Error(
+        'Record ' + (i + 2) + ' needs a reference and two amounts. Quote amounts containing commas.',
+      )
+    const [id, a, b] = parts,
+      key = id.toUpperCase(),
+      target = cents(a, i + 2),
+      paid = cents(b, i + 2),
+      diff = paid - target
+    counts.set(key, (counts.get(key) || 0) + 1)
+    expected += target
     received += paid
-    return [id, target, paid, paid - target]
+    if (diff < 0) short -= diff
+    else over += diff
+    return { id, key, target, paid, diff }
   })
-  const diff = rows.filter((r) => r[3] !== 0)
+  const flags = raw.map(({ key, diff }) =>
+    [counts.get(key) > 1 ? 'Duplicate' : '', diff < 0 ? 'Short' : diff > 0 ? 'Over' : '']
+      .filter(Boolean)
+      .join(' · '),
+  )
+  const count = flags.filter(Boolean).length
   return {
-    text: `${rows.length - diff.length} of ${rows.length} payments match. ${currency(received)} received against ${currency(total)} expected.`,
-    rows: rows.map(([id, a, b, d]) => [id, currency(a), currency(b), d ? currency(d) : 'Matched']),
-    title: diff.length + ' to review',
+    text: `${lines.length - count} of ${lines.length} payments match. ${currency(received)} received against ${currency(expected)} expected.\n${currency(short)} short · ${currency(over)} over${counts.size !== lines.length ? ' · Totals include repeated references.' : ''}`,
+    flags,
+    rows: raw.map(({ id, target, paid, diff }, i) => [
+      id,
+      currency(target),
+      currency(paid),
+      diff ? currency(diff) : flags[i] ? '$0.00' : 'Matched',
+    ]),
+    title: count + ' to review',
   }
 }
 function local(prompt, notes = '') {
   const input = notes || prompt
-  if (/^reference,/im.test(input)) return reconcile(input.slice(input.search(/^reference,/im)))
+  const header = input.search(/^[ \t\uFEFF]*"?reference"?[ \t]*,/im)
+  if (header >= 0) return reconcile(input.slice(header))
   if (/plan|organise|checklist/i.test(prompt)) {
     const steps = input
       .trim()

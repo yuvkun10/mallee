@@ -3,14 +3,14 @@
 /* Figma 2121:39336 / 2138:44626, Platform modes. Native material supplies the blur. */
 body {
   color-scheme: light dark;
-  --dsw-alias-label-primary: #0f1115;
-  --dsw-alias-label-secondary: #61666b;
+  --dsw-alias-label-primary: #292824;
+  --dsw-alias-label-secondary: #6b6861;
   --dsw-alias-label-tertiary: #81858c;
   --dsw-alias-label-primary-inverted: #fff;
   --dsw-alias-brand-primary: var(--dsw-alias-label-primary);
   --dsw-alias-button-primary-hover: #43454a;
   --dsw-alias-button-elevated-fill: #fff;
-  --dsw-alias-button-floating-hover: #f1f3f5;
+  --dsw-alias-button-floating-hover: #f1efe9;
   --dsw-alias-border-l2: #0000001a;
   --dsw-alias-border-l4: #00000029;
   --dsw-alias-label-caption: #adb2b8;
@@ -341,3 +341,9 @@ body {
 .actions .welcome-loading { color: inherit; }
 
 .auth-waiting .copy-link:disabled { cursor: default; }
+
+.welcome { grid-template-columns: minmax(0, 1fr); }
+.welcome .tagline { white-space: normal; max-width: 350px; }
+.tagline h1, .tagline em { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 400; letter-spacing: -1.2px; color: var(--dsw-alias-label-primary); }
+.tagline p { margin: 14px auto 0; line-height: 1.45; font-size: 16px; font-family: -apple-system, sans-serif; font-weight: 400; }
+.welcome .actions { --dsw-alias-brand-primary: #b35331; }

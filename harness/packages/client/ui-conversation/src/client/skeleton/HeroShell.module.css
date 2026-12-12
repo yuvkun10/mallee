@@ -38,9 +38,12 @@
   row-gap: 12px;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
-  line-height: 32px;
-  font-weight: 500;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(26px, 3.4vw, 40px);
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  font-weight: 400;
+  margin-bottom: 15px;
   color: var(--dsw-alias-label-primary);
 }
 
@@ -88,6 +91,7 @@
    would slice the tail mid-wag. The hero mark stays in the same primary ink
    as its headline. */
 .fish {
+  color: #cf704c;
   display: block;
   overflow: visible;
   transform-origin: 50% 60%;
@@ -115,6 +119,7 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .fishHitbox:hover .fish {
+  color: #cf704c;
     animation: hero-fish-swim 1.6s ease-in-out infinite;
   }
 }

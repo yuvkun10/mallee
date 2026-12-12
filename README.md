@@ -1,22 +1,41 @@
 # Mallee
 
-A desktop workspace for DeepSeek Harness with local tools for reconciling payments, turning release notes into checklists and extracting sentences from a file.
+A desktop assistant built from [DeepSeek Harness](harness/), with a separate offline toolkit for reconciling payments, building checklists and working with text.
 
 [Try the browser edition](https://yuvkun.me/mallee/index.html) · [Watch a walkthrough](https://yuvkun.me/media/mallee.mp4)
 
 ![Mallee desktop workspace](preview.jpg)
 
-## Native Mac app
+## Desktop
+
+The primary app is a branded build of [DeepSeek Harness at 741a7ae](https://github.com/deepseek-ai/deepseek-harness/tree/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90). The full workspace lives in `harness/` with its [MIT licence](harness/LICENSE). The desktop shell, conversation UI, tool approvals, workspace handling, plugins and provider settings come from that codebase. Mallee changes the visual theme, welcome screen and product identity. Upstream package IDs and protocols are preserved.
+
+On macOS with Xcode command line tools, Node 24.22.3 or 26.13.1+ and pnpm 11.28.5, run from the repository root:
+
+```sh
+(cd harness && CI=1 LEFTHOOK=0 pnpm install --frozen-lockfile)
+npm start
+```
+
+The first launch builds the workspace. The default local home is `~/.mallee`. Choose a provider in Settings → Models. Hosted services may charge for requests. Review permissions before connecting any folders or tools. Use a separate test workspace.
+
+### Apple Intelligence on macOS 27
+
+Run `npm run apple` in a separate terminal on a compatible Mac with Apple Intelligence enabled. In Models choose Add model provider → Custom model API. Enter `apple-local` as the ID, choose a display name and set the OpenAI-compatible base URL to `http://127.0.0.1:4787/v1`. Use the literal placeholder `local` if the form requires a key. Fetch available models, update the list and create the provider. Select `apple-on-device` in a new chat.
+
+This optional loopback adapter serves a single text request at a time. It sends the latest human message to Foundation Models, omitting injected context, history and tools. Stop the adapter with Control+C. A tool-capable provider is needed for agent workflows. The public browser edition only runs local document tools.
+
+## SwiftUI companion
 
 With macOS 27, Xcode 27 and Node 24 or 26, run `npm ci`, then `./build-mac.sh` and `open .build/Mallee.app`. The script creates an ad hoc signed local build. Keep the checkout and Node installation in place. The app uses the local bridge for CSV tools and DeepSeek Harness. It is a developer build without distribution signing or notarisation.
 
 The SwiftUI app has three engines. **On device** uses Apple Foundation Models with recent conversation context. Enable Apple Intelligence on a supported Mac for that option. **Local tools** runs parsing and extraction without a model. **DeepSeek Harness** starts the SDK and asks for confirmation before each turn. Use `swift run Mallee` from a configured terminal for provider environment variables.
 
-## Electron and browser editions
+## Electron and browser companions
 
-Install Node 24 or 26. Run `npm ci`, `npm test`, then `npm start`. If npm has disabled Electron's binary download, run `node node_modules/electron/install.js` after reviewing that installer. The browser edition runs from `web/` without Electron or a provider.
+Install Node 24 or 26. Run `npm ci`, `npm test`, then `npm run start:tools`. If npm has disabled Electron's binary download, run `node node_modules/electron/install.js` after reviewing that installer. The browser edition runs from `web/` without Electron or a provider.
 
-Start with **Reconcile payments**. The built-in sample has three matches and two variances. To try your own data use a small plain CSV with the exact columns below. Values are in AUD. Quoted commas, currency symbols and fractional cents are unsupported.
+Start with **Reconcile payments**. The built-in sample has three matches and two variances. To try your own data use a small plain CSV with the exact columns below. Values are in AUD. Quote any field containing commas. Amounts can include A$ and up to two decimal places. All instances of a repeated reference are flagged, ignoring case. Totals include every record. Select **Exceptions only** and mark rows as reviewed. The checkboxes persist with the conversation. Reviewing a row does not alter its amount.
 
 ```csv
 reference,expected,received

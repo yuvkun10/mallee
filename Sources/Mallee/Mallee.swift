@@ -6,6 +6,76 @@ struct Turn: Identifiable, Codable {
   var id = UUID()
   var prompt: String
   var reply: String
+  var rows: [[String]]?
+  var flags: [String]?
+  var reviewed: Set<Int>?
+  var report: String {
+    guard let rows, let flags else { return reply }
+    return
+      ([reply, "Reference | Expected | Received | Variance | Flags | Review"]
+      + rows.indices.map { i in
+        (rows[i] + [flags[i], reviewed?.contains(i) == true ? "Reviewed" : ""]).joined(
+          separator: " | ")
+      }).joined(separator: "\n")
+  }
+}
+private struct PaymentReview: View {
+  @Binding var turn: Turn
+  let rows: [[String]]
+  let flags: [String]
+  @State private var exceptions = false
+  private var pending: Int {
+    flags.indices.filter { !flags[$0].isEmpty && turn.reviewed?.contains($0) != true }.count
+  }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack {
+        Text("\(pending) to review").font(.headline)
+        Spacer()
+        Toggle("Exceptions only", isOn: $exceptions).toggleStyle(.switch)
+      }
+      ScrollView([.horizontal, .vertical]) {
+        Grid(alignment: .trailing, horizontalSpacing: 22, verticalSpacing: 10) {
+          GridRow {
+            Text("Reference").gridColumnAlignment(.leading)
+            Text("Expected")
+            Text("Received")
+            Text("Variance")
+            Text("Reviewed")
+          }.font(.caption.bold()).foregroundStyle(.secondary)
+          ForEach(rows.indices, id: \.self) { i in
+            if !exceptions || !flags[i].isEmpty {
+              GridRow {
+                VStack(alignment: .leading) {
+                  Text(rows[i][0])
+                  if !flags[i].isEmpty { Text(flags[i]).font(.caption).foregroundStyle(.orange) }
+                }
+                Text(rows[i][1])
+                Text(rows[i][2])
+                Text(rows[i][3])
+                if flags[i].isEmpty {
+                  Image(systemName: "checkmark").foregroundStyle(.secondary)
+                } else {
+                  Toggle(
+                    "Review record \(i+1)",
+                    isOn: Binding(
+                      get: { turn.reviewed?.contains(i) == true },
+                      set: { value in
+                        var reviewed = turn.reviewed ?? []
+                        if value { reviewed.insert(i) } else { reviewed.remove(i) }
+                        turn.reviewed = reviewed
+                      })
+                  ).labelsHidden()
+                }
+              }
+            }
+          }
+        }.monospacedDigit().padding(6)
+      }.frame(
+        height: min(
+          300, CGFloat((exceptions ? flags.filter { !$0.isEmpty }.count : rows.count) * 42 + 46)))
+    }.padding().background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 16))
+  }
 }
 struct Conversation: Identifiable, Codable {
   var id = UUID()
@@ -18,6 +88,8 @@ struct Conversation: Identifiable, Codable {
 struct ResultText: Decodable, Sendable {
   let text: String
   let sessionId: String?
+  var rows: [[String]]?
+  var flags: [String]?
 }
 enum Assistant {
   static func run(_ prompt: String, chat: Conversation, file: String) async throws -> ResultText {
@@ -101,7 +173,9 @@ struct Workspace: View {
       do {
         let answer = try await Assistant.run(prompt, chat: active, file: file)
         active.turns.append(
-          Turn(prompt: prompt, reply: answer.text.replacingOccurrences(of: "\u{2014}", with: ",")))
+          Turn(
+            prompt: prompt, reply: answer.text.replacingOccurrences(of: "\u{2014}", with: ","),
+            rows: answer.rows, flags: answer.flags))
         active.session = answer.sessionId
         save()
         file = ""
@@ -177,7 +251,7 @@ struct Workspace: View {
           ScrollViewReader { proxy in
             ScrollView {
               VStack(alignment: .leading, spacing: 24) {
-                ForEach(active.turns) { item in
+                ForEach($active.turns) { $item in
                   HStack {
                     Spacer()
                     Text(item.prompt).padding(14).background(
@@ -187,7 +261,11 @@ struct Workspace: View {
                     .orange)
                   Text(item.reply).font(active.mode == "Local tools" ? .body.monospaced() : .title3)
                     .textSelection(.enabled)
-                  ShareLink(item: item.reply)
+                  if let rows = item.rows, let flags = item.flags {
+                    PaymentReview(turn: $item, rows: rows, flags: flags).onChange(of: item.reviewed)
+                    { _, _ in save() }
+                  }
+                  ShareLink(item: item.report)
                 }
                 if busy { ProgressView("Working on your request") }
                 Color.clear.frame(height: 1).id("end")

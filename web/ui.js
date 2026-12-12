@@ -92,6 +92,21 @@ function update() {
   $('#star').hidden = $('#export').hidden = !chat
   $('#star').classList.toggle('gold', !!chat?.star)
 }
+function sheet(m, i) {
+  const flags = m.flags || m.rows.map((r) => (r[3] === 'Matched' ? '' : 'Check'))
+  const pending = flags.filter((f, j) => f && !m.reviewed?.[j]).length
+  return `<div class="sheet"><div class="controls"><strong>Payment reconciliation</strong><span aria-live="polite">${pending} to review</span><label><input type="checkbox" data-msg="${i}" data-filter ${m.only ? 'checked' : ''}> Exceptions only</label></div><div class="scrolltable"><table><thead><tr><th>Reference</th><th>Expected</th><th>Received</th><th>Variance</th><th>Reviewed</th></tr></thead><tbody>${m.rows
+    .map(
+      (r, j) =>
+        `<tr ${!flags[j] && m.only ? 'hidden' : ''}><td>${esc(r[0])}${flags[j] ? '<small>' + esc(flags[j]) + '</small>' : ''}</td>${r
+          .slice(1)
+          .map((v) => '<td>' + esc(v) + '</td>')
+          .join(
+            '',
+          )}<td>${flags[j] ? `<input type="checkbox" data-msg="${i}" data-review="${j}" aria-label="Reviewed record ${j + 1}" ${m.reviewed?.[j] ? 'checked' : ''}>` : ''}</td></tr>`,
+    )
+    .join('')}</tbody></table></div></div>`
+}
 function render() {
   update()
   document.body.classList.toggle('active', !!chat)
@@ -103,7 +118,7 @@ function render() {
             i,
           ) => `<div class="user">${m.file ? '<small>' + esc(m.file.name) + '</small>' : ''}${esc(m.prompt)}</div>
  <div class="reply"><b>${icons.Sparkles} Mallee</b>${esc(m.text.replaceAll(String.fromCharCode(8212), ','))}
- ${m.rows ? `<div class="sheet"><strong>Payment reconciliation · ${esc(m.title)}</strong><table><thead><tr><th>Reference</th><th>Expected</th><th>Received</th><th>Variance</th></tr></thead><tbody>${m.rows.map((r) => '<tr>' + r.map((v) => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>` : ''}
+ ${m.rows ? sheet(m, i) : ''}
  ${m.steps ? m.steps.map((s, j) => `<label><input type="checkbox" data-msg="${i}" data-step="${j}" ${m.checked?.[j] ? 'checked' : ''}>${esc(s)}</label>`).join('') : ''}</div>`,
         )
         .join('')
@@ -113,7 +128,21 @@ function render() {
 log.onchange = (e) => {
   const { msg, step } = e.target.dataset
   const m = chat.messages[msg]
-  ;(m.checked ??= {})[step] = e.target.checked
+  const { review, filter } = e.target.dataset
+  if (step !== undefined) (m.checked ??= {})[step] = e.target.checked
+  else if (m) {
+    if (filter !== undefined) m.only = e.target.checked
+    else (m.reviewed ??= {})[review] = e.target.checked
+    const box = e.target.closest('.sheet')
+    const x = box.querySelector('.scrolltable').scrollLeft
+    const temp = document.createElement('div')
+    temp.innerHTML = sheet(m, msg)
+    box.replaceChildren(...temp.firstChild.childNodes)
+    box.querySelector('.scrolltable').scrollLeft = x
+    box
+      .querySelector(filter !== undefined ? '[data-filter]' : '[data-review="' + review + '"]')
+      .focus({ preventScroll: true })
+  }
   save()
 }
 function openChat(c) {
