@@ -1,0 +1,20 @@
+{
+  "name": "mallee",
+  "version": "1.0.0",
+  "description": "A desktop workspace for DeepSeek Harness and offline payment reconciliation",
+  "main": "desktop.mjs",
+  "scripts": {
+    "test": "node --test",
+    "start": "electron ."
+  },
+  "keywords": [],
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-sdk-client": "0.2.2-rc.5"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

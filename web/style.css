@@ -1,0 +1,356 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  display: flex;
+  height: 100dvh;
+  --bg: #faf9f6;
+  --panel: #efeee9;
+  --line: #deddd7;
+  --muted: #6c6b65;
+  --text: #282722;
+  --sheet: #fff;
+  --rust: #b74928;
+  color: var(--text);
+  background: var(--bg);
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
+}
+body.dark {
+  color-scheme: dark;
+  --bg: #252522;
+  --panel: #1d1d1b;
+  --line: #44443e;
+  --muted: #b6b5ae;
+  --text: #f1efec;
+  --sheet: #31312e;
+  --rust: #eb8668;
+}
+aside,
+main {
+  display: flex;
+  flex-direction: column;
+}
+aside {
+  width: 258px;
+  flex: none;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 0 13px 14px;
+  z-index: 2;
+}
+main {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding-bottom: 18px;
+}
+header,
+button,
+footer,
+.controls,
+h1,
+.reply b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 12px 7px;
+  min-height: 58px;
+}
+main header {
+  padding: 12px 20px;
+}
+header b {
+  font: bold 25px Georgia;
+  letter-spacing: -1px;
+}
+header b,
+#history,
+#subject,
+footer div {
+  flex: 1;
+}
+button,
+select,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  padding: 9px;
+  border-radius: 9px;
+  text-align: left;
+  line-height: 1.4;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+button:hover,
+.user {
+  background: var(--line);
+}
+button:active {
+  transform: scale(0.97);
+}
+[hidden],
+.collapsed aside,
+body:not(.collapsed) #open,
+body:not(.active) #flow,
+.active h1,
+.active #ideas {
+  display: none;
+}
+small,
+select {
+  color: var(--muted);
+  font-size: 13px;
+  display: block;
+}
+#recents {
+  margin: 30px 10px 8px;
+}
+#history {
+  overflow: auto;
+}
+#history small {
+  margin-left: 10px;
+}
+#new svg,
+#send {
+  background: var(--rust);
+  color: var(--sheet);
+  border-radius: 50%;
+}
+.thread {
+  max-width: 100%;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thread svg {
+  vertical-align: middle;
+  margin-right: 7px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 13px 5px 0;
+}
+footer span {
+  border-radius: 50%;
+  padding: 7px 12px;
+  background: #344634;
+  color: white;
+}
+footer small {
+  font-size: 12px;
+}
+#entry,
+#conversation {
+  width: min(700px, 92%);
+  margin: auto;
+}
+#entry {
+  margin: auto auto 34dvh;
+}
+h1 {
+  justify-content: center;
+  font: normal clamp(28px, 4vw, 49px)/1.1 Georgia;
+  letter-spacing: -0.045em;
+  margin: 0 0 35px;
+}
+h1 svg,
+.reply b svg,
+#ideas svg {
+  color: var(--rust);
+}
+form,
+.sheet,
+dialog {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  box-shadow:
+    0 4px 18px #2b26100a,
+    0 1px 3px #2b261008;
+  color: inherit;
+  padding: 14px;
+}
+form:focus-within {
+  border-color: var(--muted);
+}
+textarea {
+  font-size: 17px;
+  resize: none;
+  width: 100%;
+  height: 76px;
+  outline: none;
+  padding: 4px 6px;
+}
+.controls select {
+  margin-left: auto;
+}
+#send {
+  border-radius: 11px;
+}
+#ideas {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#ideas button,
+#attach,
+#file button {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 8px 14px;
+}
+#attach {
+  padding: 8px;
+}
+#file button {
+  margin: 0 0 7px;
+}
+#status {
+  text-align: center;
+  margin-top: 8px;
+}
+.active #entry {
+  margin: 12px auto 0;
+}
+.active textarea {
+  height: 48px;
+}
+#flow {
+  flex: 1;
+  overflow: auto;
+}
+.user {
+  border-radius: 16px;
+  padding: 12px 18px;
+  width: fit-content;
+  max-width: 90%;
+  margin: 16px 0 25px auto;
+  background: var(--panel);
+}
+.reply,
+.user {
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reply {
+  font: 19px/1.6 Georgia;
+}
+.reply b {
+  font:
+    600 14px -apple-system,
+    Arial;
+  margin-bottom: 10px;
+}
+.reply label {
+  display: block;
+  font: 16px/2 Arial;
+}
+.sheet {
+  font:
+    14px/1.5 -apple-system,
+    Arial;
+  margin: 15px 0;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td:last-child,
+.gold {
+  color: var(--rust);
+}
+dialog {
+  width: min(435px, 94%);
+  padding: 20px;
+}
+dialog::backdrop {
+  background: #14141155;
+  backdrop-filter: blur(4px);
+}
+dialog input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+dialog a {
+  color: var(--rust);
+}
+#subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  aside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    box-shadow: 0 0 0 100vw #0003;
+  }
+  #entry {
+    margin: auto auto 22dvh;
+  }
+  #ideas button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  h1 svg {
+    width: 34px;
+  }
+  main header {
+    padding: 7px;
+  }
+}
+@media (max-height: 600px) {
+  #entry {
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  .reply,
+  .user,
+  #entry {
+    animation: intro 0.28s ease-out;
+  }
+  @keyframes intro {
+    from {
+      transform: translateY(6px);
+      opacity: 0.2;
+    }
+  }
+}

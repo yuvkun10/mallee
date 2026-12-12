@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mallee</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none';form-action 'none'"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside>
+      <header>
+        <b>Mallee</b><button aria-label="Hide sidebar" data-icon="PanelLeft" id="close"></button>
+      </header>
+      <button id="new" data-icon="Plus">New chat</button
+      ><button id="search" data-icon="Search">Search chats</button
+      ><button id="stars" data-icon="Star">Starred</button
+      ><button id="lib" data-icon="Folder">Library</button><small id="recents">Recents</small>
+      <div id="history"></div>
+      <footer>
+        <span>Y</span>
+        <div>Personal workspace<small>On this device</small></div>
+        <button data-icon="Moon" aria-label="Toggle theme" id="theme"></button>
+      </footer>
+    </aside>
+    <main>
+      <header>
+        <button id="open" data-icon="PanelLeft" aria-label="Show sidebar"></button
+        ><span id="subject"></span><button data-icon="Star" id="star" aria-label="Star chat"></button
+        ><button data-icon="ArrowDownToLine" id="export" aria-label="Export chat"></button
+        ><button id="help" data-icon="Settings2" aria-label="About Mallee"></button>
+      </header>
+      <div id="flow"><section id="conversation" aria-live="polite"></section></div>
+      <div id="entry">
+        <h1>
+          <svg viewBox="0 0 42 42" width="48" height="48" fill="currentColor">
+            <path
+              d="M20 39Q-1 31 3 9Q22 15 20 39M22 40Q21 12 40 10Q40 32 22 40M21 22Q9 10 21 0Q32 10 21 22"
+            /></svg
+          >What’s on your mind?
+        </h1>
+        <form>
+          <div id="file"></div>
+          <textarea
+            aria-label="Message"
+            placeholder="How can I help you today?"
+            maxlength="12000"
+          ></textarea>
+          <div class="controls">
+            <button type="button" data-icon="Plus" id="attach" aria-label="Attach a file"></button
+            ><input type="file" id="upload" accept=".txt,.csv,.md" hidden /><select aria-label="Engine">
+              <option value="local">Local tools</option>
+              <option value="deepseek">DeepSeek Harness</option></select
+            ><button id="send" data-icon="ArrowUp" aria-label="Send"></button>
+          </div>
+        </form>
+        <div id="ideas"></div>
+        <small id="status" role="status"></small>
+      </div>
+    </main>
+    <dialog>
+      <header><b></b><button data-icon="X" aria-label="Close"></button></header>
+      <div></div>
+    </dialog>
+    <script src="icons.js"></script>
+    <script src="tools.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>
