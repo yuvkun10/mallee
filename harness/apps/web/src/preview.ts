@@ -9,6 +9,8 @@ import {
   chooseWorkerHostSource, connectWorkerHost, IMAGE_FILE_NAME,
 } from '@deepseek-ai/dsh-experimental-webworker-runtime/client'
 
-const image = `preview/${IMAGE_FILE_NAME}`
+// Static hosts can automatically decode .gz files before the worker reads them.
+const image = document.documentElement.hasAttribute('data-mallee-tools')
+  ? 'preview/vfs-image.bin' : `preview/${IMAGE_FILE_NAME}`
 const source = await chooseWorkerHostSource({ image })
 await connectWorkerHost(new DshWorker({ name: 'dsh-host' }), { image, overlays: source.overlays })

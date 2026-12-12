@@ -240,3 +240,15 @@
   line-height: 18px;
   color: var(--dsw-alias-state-error-primary);
 }
+
+.tools {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+  margin: 12px auto;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: var(--dsw-alias-label-secondary);
+}
+.tools a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

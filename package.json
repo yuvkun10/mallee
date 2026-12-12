@@ -7,7 +7,8 @@
     "start": "cd harness && DSH_HOME=\"${DSH_HOME:-$HOME/.mallee}\" DSH_CLIENT_TITLE=Mallee DSH_DESKTOP_OPEN_DEVTOOLS=0 pnpm run dev:desktop",
     "apple": "node apple-chat.mjs",
     "start:tools": "electron .",
-    "test": "node --test app.test.mjs"
+    "test": "node --test app.test.mjs",
+    "build:browser": "cd harness && export DSH_CLIENT_TITLE=Mallee && pnpm run build:lib && pnpm --dir apps/web run build:preview && cd .. && harness/node_modules/.bin/tsx build-browser.mts"
   },
   "keywords": [],
   "type": "module",

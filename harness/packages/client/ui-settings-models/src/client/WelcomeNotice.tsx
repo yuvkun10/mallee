@@ -57,10 +57,14 @@ export function WelcomeNotice(props: WelcomeNoticeProps): ReactNode {
 
   if (state.status === 'idle' || state.status === 'loading' || state.acknowledged) return null
 
-  const paragraphs = t('welcomeBody').split('\n\n')
+  const browserTools = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-mallee-tools')
+  const paragraphs = browserTools ? [
+    'This preview of DeepSeek Harness runs in your browser. Try “Reconcile payments” for a worked example or paste your own reference,expected,received CSV.',
+    'Use sample data only. The workspace resets on reload. Local tools work without a model account. For open-ended chat, install the desktop app.',
+  ] : t('welcomeBody').split('\n\n')
 
   return (
-    <OnboardingModal title={t('welcomeTitle')} focusTitle>
+    <OnboardingModal title={browserTools ? 'Welcome to Mallee' : t('welcomeTitle')} focusTitle>
       <div className={css.copy}>
         {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
       </div>

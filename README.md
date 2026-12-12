@@ -23,7 +23,13 @@ The first launch builds the workspace. The default local home is `~/.mallee`. Ch
 
 Run `npm run apple` in a separate terminal on a compatible Mac with Apple Intelligence enabled. In Models choose Add model provider → Custom model API. Enter `apple-local` as the ID, choose a display name and set the OpenAI-compatible base URL to `http://127.0.0.1:4787/v1`. Use the literal placeholder `local` if the form requires a key. Fetch available models, update the list and create the provider. Select `apple-on-device` in a new chat.
 
-This optional loopback adapter serves a single text request at a time. It sends the latest human message to Foundation Models, omitting injected context, history and tools. Stop the adapter with Control+C. A tool-capable provider is needed for agent workflows. The public browser edition only runs local document tools.
+This optional loopback adapter serves a single text request at a time. It sends the latest human message to Foundation Models, omitting injected context, history and tools. Stop the adapter with Control+C. A tool-capable provider is needed for agent workflows. The hosted browser edition runs Harness in a Web Worker, independently of the desktop runtime.
+
+## Browser workspace
+
+After installing the Harness workspace, install Bun 1.4 and run `npm run build:browser`. Serve `dist/studio/` as static files, including the gzip archives as binary files without HTTP decompression. Run `python3 -m http.server 4841 --directory dist/studio --bind 127.0.0.1` for a local check.
+
+The browser runs the real Harness app with a custom `LlmAdapter` that calls local functions in `web/tools.js`. It does not use the upstream fixed-response provider. Enter `Reconcile payments` for a sample, paste a CSV with the columns below, ask for `Time in Melbourne`, or type `Summarise` followed by notes on a new line. The session resets on reload. Do not enter provider keys into a public preview. Native processes and general model chat require a configured desktop install. The [CSV reviewer](https://yuvkun.me/mallee/tools/index.html) is a separate, persistent tool with per-row review controls.
 
 ## SwiftUI companion
 
@@ -58,6 +64,6 @@ For an optional integration test on Apple silicon, install MLX LM in a separate 
 
 ## Contribute
 
-Keep provider calls in `runner.mjs` and local tools in `web/tools.js`. Run the tests without a provider and include a synthetic fixture with any parsing change. Check keyboard navigation and dark mode in the desktop app.
+Keep companion provider calls in `runner.mjs` and local tools in `web/tools.js`. Run the tests without a provider and include a synthetic fixture with any parsing change. Check keyboard navigation and dark mode in the desktop app.
 
 MIT for Mallee. The DeepSeek runtime and SDK retain their own licences. Lucide icons are covered by [their licence](web/LUCIDE-LICENSE). Independent project.

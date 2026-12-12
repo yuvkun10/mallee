@@ -403,7 +403,10 @@ function deferLazyArchives(vfs: MemoryVfs, manifest: ImageManifest, root: string
   }
   const base = new URL(image, (globalThis as { location?: { href: string } }).location?.href)
   for (const archive of manifest.lazy) {
-    const url = new URL(archive.archive, base).href
+    // Match the base image's transport name. The contents remain gzipped.
+    const path = base.pathname.endsWith('/vfs-image.bin')
+      ? archive.archive.replace(/\.tar\.gz$/u, '.bin') : archive.archive
+    const url = new URL(path, base).href
     vfs.deferArchive({ name: archive.archive, root, files: archive.files, load: () => readImage(url) })
   }
 }
